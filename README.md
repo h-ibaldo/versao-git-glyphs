@@ -18,13 +18,14 @@ Três itens aparecem no menu **Script → Versao Git**:
 
 ## Como instalar
 
-1. Baixe os três arquivos `.py` deste repositório
-2. No Glyphs, vá em **Script → Open Scripts Folder**
-3. Crie uma pasta chamada `Versao Git` dentro da pasta que abriu
-4. Copie os três arquivos para dentro dessa pasta
-5. Volte ao Glyphs e pressione **⌘⇧Y** para recarregar os scripts
+1. Baixe o arquivo **VersaoGit.glyphsPlugin** deste repositório
+2. Dê **dois cliques** no arquivo — o Glyphs vai perguntar se quer instalar → clique em **Install** (ou **Replace** se já tinha uma versão)
+3. **Feche e reabra o Glyphs**
+4. Na reabertura, uma mensagem confirma que tudo foi instalado
 
 Pronto. O menu **Script → Versao Git** vai aparecer.
+
+> **Importante:** o passo de fechar e reabrir o Glyphs é necessário. Sem ele, o plugin não ativa.
 
 ---
 
