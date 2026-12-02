@@ -253,7 +253,21 @@ try:
 		if envio.returncode == 0:
 			alerta("✅ Versão salva!", f'"{descricao}"\n\nSua versão foi salva e enviada para a equipe.')
 		else:
-			alerta("✅ Versão salva localmente", f'"{descricao}"\n\nSua versão foi salva, mas não foi possível enviar para a equipe agora. Tente novamente mais tarde.')
+			saida = (envio.stdout + envio.stderr).lower()
+			if "non-fast-forward" in saida or "rejected" in saida:
+				alerta(
+					"✅ Versão salva localmente",
+					f'"{descricao}"\n\n'
+					"Sua versão foi salva, mas a equipe tem atualizações que você ainda não tem.\n\n"
+					"Use  🔄 Buscar versão da equipe  primeiro e depois salve novamente."
+				)
+			else:
+				alerta(
+					"✅ Versão salva localmente",
+					f'"{descricao}"\n\n'
+					"Sua versão foi salva, mas não foi possível enviar agora.\n"
+					"Verifique sua conexão e tente novamente."
+				)
 	else:
 		# Verifica preferência de compartilhamento
 		config = config_ler(pasta)
