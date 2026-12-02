@@ -192,6 +192,26 @@ try:
 		gitignore = "# macOS\n.DS_Store\n._*\n\n# Glyphs backups\n*.glyphs~\n*.glyphx\nBackup/\n\n# Binários\n*.otf\n*.ttf\n*.woff\n*.woff2\n\n.versaogit\n"
 		with open(os.path.join(pasta, ".gitignore"), "w", encoding="utf-8") as f:
 			f.write(gitignore)
+		readme = (
+			f"# {nome}\n\n"
+			"Fonte tipográfica com controle de versão pelo plugin **Versão Git** para Glyphs.\n\n"
+			"---\n\n"
+			"## Como colaborar\n\n"
+			"1. Instale o plugin: [github.com/h-ibaldo/versao-git-glyphs](https://github.com/h-ibaldo/versao-git-glyphs)\n"
+			"2. No Glyphs: **Script → Versao Git → 👥 Entrar em projeto da equipe**\n"
+			"3. Cole o endereço deste repositório quando solicitado\n\n"
+			"## Fluxo de trabalho\n\n"
+			"| Quando | O que fazer |\n"
+			"|--------|-------------|\n"
+			"| Antes de começar | 🔄 Buscar versão da equipe |\n"
+			"| Ao terminar | 💾 Salvar minha versão |\n"
+			"| Para ver o histórico | 📋 Ver histórico |\n\n"
+			"## Regras\n\n"
+			"- Sempre buscar antes de começar\n"
+			"- Descrever o que foi feito ao salvar\n"
+		)
+		with open(os.path.join(pasta, "README.md"), "w", encoding="utf-8") as f:
+			f.write(readme)
 
 	# 2. Pede descrição do trabalho
 	descricao = pedir_texto(
@@ -205,12 +225,13 @@ try:
 		alerta("Descrição necessária", "Escreva o que você fez para identificar essa versão no futuro.")
 		raise SystemExit
 
-	# 3. Salva o arquivo e registra a versão (staged só da fonte e .gitignore)
+	# 3. Salva o arquivo e registra a versão (staged só da fonte e arquivos do projeto)
 	fonte.save()
 	git(["add", "--", str(fonte.filepath)], pasta)
-	gi = os.path.join(pasta, ".gitignore")
-	if os.path.exists(gi):
-		git(["add", "--", gi], pasta)
+	for extra in (".gitignore", "README.md"):
+		p = os.path.join(pasta, extra)
+		if os.path.exists(p):
+			git(["add", "--", p], pasta)
 	r = git(["commit", "-m", descricao], pasta)
 
 	nada_mudou = r.returncode != 0 and "nothing to commit" in (r.stdout + r.stderr).lower()
