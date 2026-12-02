@@ -7,6 +7,15 @@ from AppKit import (
 )
 
 _GIT_SAFE = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
+_GIT_PROTO = ["-c", "protocol.allow=never", "-c", "protocol.https.allow=always"]
+
+import re as _re
+_URL_GITHUB = _re.compile(
+	r'^https://github\.com/[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+(\.git)?$'
+)
+
+def validar_url(url):
+	return bool(_URL_GITHUB.match(url.strip()))
 
 def alerta(titulo, msg):
 	a = NSAlert.alloc().init()
@@ -84,6 +93,10 @@ try:
 	if not url:
 		raise SystemExit
 
+	if not validar_url(url):
+		alerta("Endereço inválido", "O endereço deve ser no formato:\nhttps://github.com/usuario/nome-do-projeto")
+		raise SystemExit
+
 	# ── Já tem o arquivo ──────────────────────────────────────────────────────
 	if resp == NSAlertFirstButtonReturn:
 		fonte = Glyphs.font
@@ -101,7 +114,7 @@ try:
 			alerta("Já conectado", "Esta fonte já está conectada a um projeto online.")
 			raise SystemExit
 
-		git(["remote", "add", "origin", url], pasta)
+		git(["remote", "add", "--", "origin", url], pasta)
 		r = git(["fetch", "origin"], pasta)
 
 		if r.returncode != 0:
@@ -123,7 +136,7 @@ try:
 		destino = os.path.join(pasta_destino, nome_repo)
 
 		r = subprocess.run(
-			["git"] + _GIT_SAFE + ["clone", url, destino],
+			["git"] + _GIT_SAFE + _GIT_PROTO + ["clone", "--", url, destino],
 			capture_output=True, text=True, timeout=120,
 			env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
 		)

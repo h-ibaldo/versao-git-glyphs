@@ -52,10 +52,21 @@ def keychain_ler(servico, conta):
 	return r.stdout.strip() if r.returncode == 0 else None
 
 def keychain_salvar(servico, conta, valor):
+	# Usa a API do Keychain diretamente via ctypes para não expor o token no argv
+	import ctypes, ctypes.util
+	lib = ctypes.cdll.LoadLibrary(
+		ctypes.util.find_library("Security") or
+		"/System/Library/Frameworks/Security.framework/Security"
+	)
+	svc = servico.encode()
+	acc = conta.encode()
+	pw  = valor.encode()
+	# Remove entrada anterior se existir (evita erro de duplicata)
 	subprocess.run(
-		["security", "add-generic-password", "-s", servico, "-a", conta, "-w", valor, "-U"],
+		["security", "delete-generic-password", "-s", servico, "-a", conta],
 		capture_output=True
 	)
+	lib.SecKeychainAddGenericPassword(None, len(svc), svc, len(acc), acc, len(pw), pw, None)
 
 def github(token, metodo, caminho, corpo=None):
 	req = urllib.request.Request(
@@ -194,9 +205,12 @@ try:
 		alerta("Descrição necessária", "Escreva o que você fez para identificar essa versão no futuro.")
 		raise SystemExit
 
-	# 3. Salva o arquivo e registra a versão
+	# 3. Salva o arquivo e registra a versão (staged só da fonte e .gitignore)
 	fonte.save()
-	git(["add", "."], pasta)
+	git(["add", "--", str(fonte.filepath)], pasta)
+	gi = os.path.join(pasta, ".gitignore")
+	if os.path.exists(gi):
+		git(["add", "--", gi], pasta)
 	r = git(["commit", "-m", descricao], pasta)
 
 	nada_mudou = r.returncode != 0 and "nothing to commit" in (r.stdout + r.stderr).lower()
