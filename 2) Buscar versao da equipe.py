@@ -10,8 +10,10 @@ def alerta(titulo, msg):
 	a.addButtonWithTitle_("OK")
 	a.runModal()
 
+_GIT_SAFE = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
+
 def git(args, pasta):
-	return subprocess.run(["git"] + args, cwd=pasta, capture_output=True, text=True, timeout=60)
+	return subprocess.run(["git"] + _GIT_SAFE + args, cwd=pasta, capture_output=True, text=True, timeout=60)
 
 try:
 	fonte = Glyphs.font
