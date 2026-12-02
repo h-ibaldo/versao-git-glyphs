@@ -254,7 +254,14 @@ try:
 					if envio.returncode != 0:
 						envio = git(["push", "-u", "origin", "master"], pasta)
 					if envio.returncode == 0:
-						alerta("✅ Enviado para a equipe!", f'"{descricao}"\n\nSua versão chegou para a equipe.')
+						url_repo = git(["remote", "get-url", "origin"], pasta).stdout.strip()
+						alerta(
+							"✅ Projeto criado e enviado!",
+							f'"{descricao}"\n\n'
+							f'Sua fonte agora está no GitHub. Para que a equipe entre no projeto, '
+							f'compartilhe este endereço:\n\n{url_repo}\n\n'
+							f'(Eles usam Script → Versao Git → 👥 Entrar em projeto da equipe)'
+						)
 					else:
 						alerta("Versão salva, envio pendente", "Versão salva com sucesso. Tente enviar para a equipe mais tarde.")
 			elif resp == 1002:  # Nunca perguntar
